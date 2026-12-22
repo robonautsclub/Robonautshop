@@ -4,6 +4,15 @@
   "main": "./custom-worker.ts",
   "compatibility_date": "2026-10-04",
   "compatibility_flags": ["nodejs_compat"],
+  // Every custom domain must be listed: a deploy detaches any that is missing.
+  // Hosts other than the primary also go in lib/auth/base-url.ts.
+  "routes": [
+    { "pattern": "robonautsshop.com", "custom_domain": true },
+    { "pattern": "shop.robonautsltd.com", "custom_domain": true }
+  ],
+  // Defining routes would otherwise turn the workers.dev URL off.
+  "workers_dev": true,
+  "preview_urls": true,
   "triggers": {
     "crons": ["0 */6 * * *"]
   },
