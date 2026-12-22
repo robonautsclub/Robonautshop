@@ -36,6 +36,10 @@ pnpm cf:typegen   # regenerate cloudflare-env.d.ts from wrangler.jsonc + bound e
 
 Config lives in `wrangler.jsonc` (Worker name, compatibility date/flags, static assets, D1/R2 bindings) and `open-next.config.ts` (OpenNext build options). Secrets for the deployed Worker are set with `wrangler secret put <NAME>`, never committed.
 
+`cf:build` sets the production `NEXT_PUBLIC_SITE_URL` itself, because Next.js inlines it at build time and would otherwise use the localhost value from `.env`. Keep it the same as `vars` in `wrangler.jsonc`.
+
+The Worker serves `robonautsshop.com` (primary) and `shop.robonautsltd.com`. To add a domain, list it in `routes` in `wrangler.jsonc` and in `lib/auth/base-url.ts`, and register its OAuth callback URLs with each provider.
+
 Local `next dev` also gets local versions of these bindings (D1, R2, ...), via `initOpenNextCloudflareForDev()` in `next.config.ts` — no extra setup needed.
 
 Every storefront and admin page reads from D1 at request time, so these routes render dynamically (`export const dynamic = "force-dynamic"` on the `(store)` and `admin` layouts) rather than being statically prerendered at build time — D1 bindings aren't available during `next build`.

@@ -4,6 +4,7 @@ import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins";
 
+import { getAuthBaseUrl } from "@/lib/auth/base-url";
 import type { Database } from "@/lib/db";
 import { getRequestDb } from "@/lib/db/request";
 import * as schema from "@/lib/db/schema";
@@ -19,7 +20,8 @@ import { sendPasswordResetEmail, sendVerificationEmail, sendWelcomeEmail } from 
  * tasks/phase-12-wire-up/79a-admin-route-protection.md, not here) — no
  * admin UI or flow for these is added until task 77d.
  *
- * Callback URLs to register with each provider:
+ * Callback URLs to register with each provider, once per domain in
+ * lib/auth/base-url.ts:
  *   {BETTER_AUTH_URL}/api/auth/callback/google
  *   {BETTER_AUTH_URL}/api/auth/callback/microsoft
  */
@@ -67,7 +69,7 @@ function getSocialProviders() {
 export function buildAuth(db: Database, options: { withNextCookies: boolean }) {
   return betterAuth({
     secret: process.env.BETTER_AUTH_SECRET,
-    baseURL: process.env.BETTER_AUTH_URL,
+    baseURL: getAuthBaseUrl(process.env.BETTER_AUTH_URL),
     database: drizzleAdapter(db, {
       provider: "sqlite",
       schema,
